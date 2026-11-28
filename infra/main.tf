@@ -84,7 +84,7 @@ resource "aws_iam_role_policy" "lambda_groq_key" {
     Statement = [{
       Effect   = "Allow"
       Action   = "ssm:GetParameter"
-      Resource = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:parameter${local.groq_key_parameter}"
+      Resource = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.groq_key_parameter}"
     }]
   })
 }
