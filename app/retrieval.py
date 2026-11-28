@@ -42,7 +42,8 @@ class Embedder:
             "attention_mask": np.array([e.attention_mask for e in encodings], dtype=np.int64),
             "token_type_ids": np.array([e.type_ids for e in encodings], dtype=np.int64),
         }
-        hidden = self.session.run(None, {k: v for k, v in feed.items() if k in self.input_names})[0]
+        outputs = self.session.run(None, {k: v for k, v in feed.items() if k in self.input_names})
+        hidden = np.asarray(outputs[0])
         cls = hidden[:, 0, :]
         return (cls / np.linalg.norm(cls, axis=1, keepdims=True)).astype(np.float32)
 
