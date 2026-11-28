@@ -1,0 +1,90 @@
+{
+  "index_version": "medlineplus-bge-small-v1",
+  "corpus": {
+    "source": "{\"_source\": \"mplus_topics_2026-11-28.xml sha256=ca8eb1320eea5b5b838597391779ea8df9347fe5488f62b243d2bc1a295bf681\", \"_license\": \"Public domain (MedlinePlus health topic summaries, U.S. National Library of Medicine)\"}",
+    "topics": 1011,
+    "characters": 2141152,
+    "chunks": 3231
+  },
+  "eval_questions": 50,
+  "chosen": "Embeddings, 900-char chunks",
+  "chunk_size": 900,
+  "k": 4,
+  "retrieval": {
+    "Embeddings, 400-char chunks": {
+      "method": "embeddings",
+      "chunk_size": 400,
+      "chunks": 8738,
+      "hit@1": 0.64,
+      "hit@2": 0.82,
+      "hit@4": 0.96,
+      "hit@8": 0.98,
+      "mrr": 0.7723
+    },
+    "Keywords (BM25), 400-char chunks": {
+      "method": "bm25",
+      "chunk_size": 400,
+      "chunks": 8738,
+      "hit@1": 0.48,
+      "hit@2": 0.56,
+      "hit@4": 0.72,
+      "hit@8": 0.78,
+      "mrr": 0.5797
+    },
+    "Embeddings, 900-char chunks": {
+      "method": "embeddings",
+      "chunk_size": 900,
+      "chunks": 3231,
+      "hit@1": 0.74,
+      "hit@2": 0.9,
+      "hit@4": 0.98,
+      "hit@8": 0.98,
+      "mrr": 0.845
+    },
+    "Keywords (BM25), 900-char chunks": {
+      "method": "bm25",
+      "chunk_size": 900,
+      "chunks": 3231,
+      "hit@1": 0.44,
+      "hit@2": 0.62,
+      "hit@4": 0.78,
+      "hit@8": 0.88,
+      "mrr": 0.5974
+    },
+    "Embeddings, 2000-char chunks": {
+      "method": "embeddings",
+      "chunk_size": 2000,
+      "chunks": 1635,
+      "hit@1": 0.72,
+      "hit@2": 0.88,
+      "hit@4": 0.9,
+      "hit@8": 0.96,
+      "mrr": 0.8144
+    },
+    "Keywords (BM25), 2000-char chunks": {
+      "method": "bm25",
+      "chunk_size": 2000,
+      "chunks": 1635,
+      "hit@1": 0.46,
+      "hit@2": 0.58,
+      "hit@4": 0.82,
+      "hit@8": 0.88,
+      "mrr": 0.6012
+    }
+  },
+  "misses": [
+    {
+      "question": "What causes thick silvery scales on the elbows and knees?",
+      "expected": [
+        "Psoriasis"
+      ],
+      "retrieved": [
+        "Elbow Injuries and Disorders",
+        "Joint Disorders",
+        "Psoriatic Arthritis",
+        "Tendinitis"
+      ]
+    }
+  ],
+  "embedder": "BAAI/bge-small-en-v1.5 (ONNX, MIT licence)"
+}

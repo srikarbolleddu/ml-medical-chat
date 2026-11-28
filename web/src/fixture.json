@@ -1,0 +1,443 @@
+{
+ "schema": {
+  "contract": "ml-demo-kit/v1",
+  "title": "Ask a health question",
+  "description": "Answers come only from MedlinePlus, the U.S. National Library of Medicine's consumer health encyclopedia, with numbered links to every passage used.",
+  "task": "chat",
+  "target": "answer",
+  "groups": [],
+  "fields": [],
+  "model_version": "medlineplus-bge-small-v1 + openai/gpt-oss-20b",
+  "chat": {
+   "disclaimer": "General health information from MedlinePlus, not medical advice. It can be wrong or incomplete. For your own situation, talk to a doctor or pharmacist. In an emergency, call 911.",
+   "max_question_chars": 500,
+   "max_history_messages": 6,
+   "placeholder": "e.g. What are the symptoms of iron deficiency?"
+  }
+ },
+ "samples": [
+  {
+   "title": "What does an A1C test measure?",
+   "inputs": {
+    "question": "What does an A1C test measure?"
+   },
+   "actual": ""
+  },
+  {
+   "title": "How can I tell a cold from the flu?",
+   "inputs": {
+    "question": "How can I tell a cold from the flu?"
+   },
+   "actual": ""
+  },
+  {
+   "title": "What are early signs of dehydration?",
+   "inputs": {
+    "question": "What are early signs of dehydration?"
+   },
+   "actual": ""
+  },
+  {
+   "title": "Who should get a shingles vaccine?",
+   "inputs": {
+    "question": "Who should get a shingles vaccine?"
+   },
+   "actual": ""
+  },
+  {
+   "title": "What helps with lower back pain?",
+   "inputs": {
+    "question": "What helps with lower back pain?"
+   },
+   "actual": ""
+  },
+  {
+   "title": "What is the difference between hepatitis A and B?",
+   "inputs": {
+    "question": "What is the difference between hepatitis A and B?"
+   },
+   "actual": ""
+  }
+ ],
+ "explore": {
+  "contract": "ml-demo-kit/v1",
+  "headline": [
+   {
+    "label": "Right topic in the top 4",
+    "value": 0.98,
+    "format": "percent",
+    "hint": "50 hand-written questions"
+   },
+   {
+    "label": "Right topic ranked first",
+    "value": 0.74,
+    "format": "percent",
+    "hint": "keywords alone: 44%"
+   },
+   {
+    "label": "Health topics",
+    "value": 1011,
+    "format": "integer",
+    "hint": "MedlinePlus summaries (public domain)"
+   },
+   {
+    "label": "Passages indexed",
+    "value": 3231,
+    "format": "integer",
+    "hint": "about 900 characters each"
+   }
+  ],
+  "charts": [
+   {
+    "id": "retrieval",
+    "kind": "table",
+    "title": "Finding the right passage: embeddings vs keywords",
+    "caption": "Each of 50 questions, written in everyday words, is paired with the MedlinePlus topics that answer it. Embeddings match meaning, not words: for 'Why does it burn when I pee?' they find Urinary Tract Infections, while keyword search returns Gout and Eye Care. With 900-character passages, embeddings put a right topic in the top 4 for 98% of questions vs 78% for keywords.",
+    "columns": [
+     {
+      "key": "method",
+      "label": "Retrieval"
+     },
+     {
+      "key": "hit1",
+      "label": "Top 1",
+      "format": "percent"
+     },
+     {
+      "key": "hitk",
+      "label": "Top 4",
+      "format": "percent"
+     },
+     {
+      "key": "mrr",
+      "label": "MRR",
+      "format": "number"
+     },
+     {
+      "key": "chunks",
+      "label": "Passages",
+      "format": "integer"
+     }
+    ],
+    "rows": [
+     {
+      "method": "Embeddings, 400-char chunks",
+      "hit1": 0.64,
+      "hitk": 0.96,
+      "mrr": 0.7723,
+      "chunks": 8738
+     },
+     {
+      "method": "Keywords (BM25), 400-char chunks",
+      "hit1": 0.48,
+      "hitk": 0.72,
+      "mrr": 0.5797,
+      "chunks": 8738
+     },
+     {
+      "method": "Embeddings, 900-char chunks",
+      "hit1": 0.74,
+      "hitk": 0.98,
+      "mrr": 0.845,
+      "chunks": 3231
+     },
+     {
+      "method": "Keywords (BM25), 900-char chunks",
+      "hit1": 0.44,
+      "hitk": 0.78,
+      "mrr": 0.5974,
+      "chunks": 3231
+     },
+     {
+      "method": "Embeddings, 2000-char chunks",
+      "hit1": 0.72,
+      "hitk": 0.9,
+      "mrr": 0.8144,
+      "chunks": 1635
+     },
+     {
+      "method": "Keywords (BM25), 2000-char chunks",
+      "hit1": 0.46,
+      "hitk": 0.82,
+      "mrr": 0.6012,
+      "chunks": 1635
+     }
+    ],
+    "highlight": {
+     "key": "method",
+     "value": "Embeddings, 900-char chunks"
+    }
+   },
+   {
+    "id": "k",
+    "kind": "bar",
+    "title": "How many passages to give the model",
+    "caption": "More passages raise the chance the answer is in there, but each one adds text for the model to read and more room for an off-topic detour. The assistant uses 4.",
+    "format": "percent",
+    "items": [
+     {
+      "label": "Top 1",
+      "value": 0.74
+     },
+     {
+      "label": "Top 2",
+      "value": 0.9
+     },
+     {
+      "label": "Top 4",
+      "value": 0.98
+     },
+     {
+      "label": "Top 8",
+      "value": 0.98
+     }
+    ]
+   },
+   {
+    "id": "misses",
+    "kind": "table",
+    "title": "Questions the chosen index misses in its top 4",
+    "caption": "Listed honestly. When retrieval misses, the assistant is told to say it doesn't have the information rather than guess.",
+    "columns": [
+     {
+      "key": "question",
+      "label": "Question"
+     },
+     {
+      "key": "expected",
+      "label": "Expected topic"
+     },
+     {
+      "key": "retrieved",
+      "label": "Retrieved instead"
+     }
+    ],
+    "rows": [
+     {
+      "question": "What causes thick silvery scales on the elbows and knees?",
+      "expected": "Psoriasis",
+      "retrieved": "Elbow Injuries and Disorders, Joint Disorders, Psoriatic Arthritis, Tendinitis"
+     }
+    ]
+   }
+  ]
+ },
+ "replies": [
+  {
+   "mode": "sources_only",
+   "answer": null,
+   "notice": "The language model isn't available right now, so here are the MedlinePlus passages it would answer from.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "A1C",
+     "url": "https://medlineplus.gov/a1c.html",
+     "snippet": "A1C is a blood test for type 2 diabetes and prediabetes. It measures your average blood glucose, or blood sugar, level over the past 3 months. Doctors may use the A1C alone or in combination with other diabetes tests to make a diagnosis. They also use the A1C to see how well you…",
+     "score": 0.843
+    },
+    {
+     "n": 2,
+     "title": "A1C",
+     "url": "https://medlineplus.gov/a1c.html",
+     "snippet": "- Type 2 diabetes is above 6.5%  - If you have diabetes, you should have the A1C test at least twice a year. The A1C goal for many people with diabetes is below 7. It may be different for you. Ask what your goal should be. If your A1C result is too high, you may need to change…",
+     "score": 0.758
+    },
+    {
+     "n": 3,
+     "title": "Diabetes Type 1",
+     "url": "https://medlineplus.gov/diabetestype1.html",
+     "snippet": "- Getting regular exercise  A blood test called the A1C can show how well you are managing your diabetes over time.  NIH: National Institute of Diabetes and Digestive and Kidney Diseases",
+     "score": 0.737
+    },
+    {
+     "n": 4,
+     "title": "Blood Count Tests",
+     "url": "https://medlineplus.gov/bloodcounttests.html",
+     "snippet": "Your blood contains red blood cells (RBC), white blood cells (WBC), and platelets. Blood count tests measure the number and types of cells in your blood. This helps doctors check on your overall health. The tests can also help to diagnose diseases and conditions such as anemia,…",
+     "score": 0.736
+    }
+   ],
+   "model_version": "medlineplus-bge-small-v1 + openai/gpt-oss-20b"
+  },
+  {
+   "mode": "sources_only",
+   "answer": null,
+   "notice": "The language model isn't available right now, so here are the MedlinePlus passages it would answer from.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Flu",
+     "url": "https://medlineplus.gov/flu.html",
+     "snippet": "What is the flu?  The flu, also called influenza, is a respiratory infection caused by viruses. Each year, millions of Americans get sick with the flu. Sometimes it causes mild illness. But it can also be serious or even deadly, especially for people over 65, newborn babies, and…",
+     "score": 0.769
+    },
+    {
+     "n": 2,
+     "title": "Flu",
+     "url": "https://medlineplus.gov/flu.html",
+     "snippet": "- Muscle or body aches  - Headaches  - Fatigue (tiredness)  Some people may also have vomiting and diarrhea. This is more common in children.  Sometimes people have trouble figuring out whether they have a cold or the flu. There are differences between them:  Signs and Symptoms…",
+     "score": 0.767
+    },
+    {
+     "n": 3,
+     "title": "Common Cold",
+     "url": "https://medlineplus.gov/commoncold.html",
+     "snippet": "What are the symptoms of the common cold?  The symptoms of a common cold usually include:  - Sneezing  - Stuffy nose (congestion)  - Runny nose  - Sore throat  - Coughing  - Headache  The symptoms usually start a few days after you become infected with the virus. Some symptoms…",
+     "score": 0.738
+    },
+    {
+     "n": 4,
+     "title": "Bird Flu",
+     "url": "https://medlineplus.gov/birdflu.html",
+     "snippet": "What are the symptoms of bird flu in humans?  Sometimes bird flu doesn't cause any symptoms. But if you do feel sick, your symptoms can range from mild to severe. Often, the symptoms are similar to the (seasonal) flu, such as:  - Fever (but not everyone has a fever)  - Cough  -…",
+     "score": 0.738
+    }
+   ],
+   "model_version": "medlineplus-bge-small-v1 + openai/gpt-oss-20b"
+  },
+  {
+   "mode": "sources_only",
+   "answer": null,
+   "notice": "The language model isn't available right now, so here are the MedlinePlus passages it would answer from.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Dehydration",
+     "url": "https://medlineplus.gov/dehydration.html",
+     "snippet": "- People with chronic illnesses that cause them to urinate or sweat more often, such as diabetes, cystic fibrosis, or kidney problems  - People who take medicines that cause them to urinate or sweat more  - People who exercise or work outdoors during hot weather  What are the…",
+     "score": 0.82
+    },
+    {
+     "n": 2,
+     "title": "Dehydration",
+     "url": "https://medlineplus.gov/dehydration.html",
+     "snippet": "- Rapid heartbeat  - Rapid breathing  - Shock  How is dehydration diagnosed?  To find out if you dehydration, your health care provider will:  - Do a physical exam  - Check your vital signs  - Ask about your symptoms  Your provider may also order tests, such as:  - Blood tests…",
+     "score": 0.781
+    },
+    {
+     "n": 3,
+     "title": "Delirium",
+     "url": "https://medlineplus.gov/delirium.html",
+     "snippet": "What are the symptoms of delirium?  The symptoms of delirium usually start suddenly, over a few hours or a few days. They often come and go. The most common symptoms include:  - Changes in alertness (usually more alert in the morning, less at night)  - Changing levels of…",
+     "score": 0.717
+    },
+    {
+     "n": 4,
+     "title": "Nausea and Vomiting",
+     "url": "https://medlineplus.gov/nauseaandvomiting.html",
+     "snippet": "- Severe headache and stiff neck  - Signs of dehydration, such as dry mouth, infrequent urination or dark urine  How is the cause of nausea and vomiting diagnosed?  Your health care provider will take your medical history, ask about your symptoms and do a physical exam. The…",
+     "score": 0.715
+    }
+   ],
+   "model_version": "medlineplus-bge-small-v1 + openai/gpt-oss-20b"
+  },
+  {
+   "mode": "sources_only",
+   "answer": null,
+   "notice": "The language model isn't available right now, so here are the MedlinePlus passages it would answer from.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Shingles",
+     "url": "https://medlineplus.gov/shingles.html",
+     "snippet": "Can shingles be prevented?  There is a vaccine, called Shingrix, to help prevent shingles and its complications. The Centers for Disease Control and Prevention recommends that healthy adults 50 years and older get the vaccine. Your provider might also recommend the vaccine if…",
+     "score": 0.828
+    },
+    {
+     "n": 2,
+     "title": "Shingles",
+     "url": "https://medlineplus.gov/shingles.html",
+     "snippet": "Who is at risk for shingles?  Anyone who has had chickenpox can get shingles. But the risk of shingles goes up as you get older. Shingles is most common in people over age 50.  People with weakened immune systems are at higher risk of getting shingles. This includes those who: …",
+     "score": 0.762
+    },
+    {
+     "n": 3,
+     "title": "Respiratory Syncytial Virus Infections",
+     "url": "https://medlineplus.gov/respiratorysyncytialvirusinfections.html",
+     "snippet": "Can respiratory syncytial virus (RSV) infections be prevented?  There are some vaccines to protect against RSV illness. Two of them are for people ages 60 and older. If you are in this age group, talk to your provider about whether an RSV vaccine would be right for you.  If you…",
+     "score": 0.679
+    },
+    {
+     "n": 4,
+     "title": "Genital Warts",
+     "url": "https://medlineplus.gov/genitalwarts.html",
+     "snippet": "Getting an HPV vaccine may help prevent genital warts. HPV vaccines provide the most protection if you get them before exposure to the virus. This means that it's best to get vaccinated before becoming sexually active. If you're over age 26 and haven't been vaccinated, talk with…",
+     "score": 0.676
+    }
+   ],
+   "model_version": "medlineplus-bge-small-v1 + openai/gpt-oss-20b"
+  },
+  {
+   "mode": "sources_only",
+   "answer": null,
+   "notice": "The language model isn't available right now, so here are the MedlinePlus passages it would answer from.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Back Pain",
+     "url": "https://medlineplus.gov/backpain.html",
+     "snippet": "If your back pain is severe or doesn't improve after three days, you should call your health care provider. You should also get medical attention if you have back pain following an injury.  Treatment for back pain depends on what kind of pain you have, and what is causing it. It…",
+     "score": 0.77
+    },
+    {
+     "n": 2,
+     "title": "Back Injuries",
+     "url": "https://medlineplus.gov/backinjuries.html",
+     "snippet": "Your back is made of bones, muscles, and other tissues extending from your neck to your pelvis. Back injuries can result from sports injuries, work around the house or in the garden, or a sudden jolt such as a car accident. The lower back is the most common site of back injuries…",
+     "score": 0.761
+    },
+    {
+     "n": 3,
+     "title": "Non-Drug Pain Management",
+     "url": "https://medlineplus.gov/nondrugpainmanagement.html",
+     "snippet": "- Teaching them coping skills to better deal with the stress that pain can cause  - Addressing negative thoughts and emotions that can make pain worse  - Providing them with support  - Relaxation therapy can help reduce muscle tension and stress, lower blood pressure, and…",
+     "score": 0.752
+    },
+    {
+     "n": 4,
+     "title": "Guide to Good Posture",
+     "url": "https://medlineplus.gov/guidetogoodposture.html",
+     "snippet": "How can I improve my posture in general?  - Be mindful of your posture during everyday activities, like watching television, washing dishes, or walking  - Stay active. Any kind of exercise may help improve your posture, but certain types of exercises can be especially helpful.…",
+     "score": 0.734
+    }
+   ],
+   "model_version": "medlineplus-bge-small-v1 + openai/gpt-oss-20b"
+  },
+  {
+   "mode": "sources_only",
+   "answer": null,
+   "notice": "The language model isn't available right now, so here are the MedlinePlus passages it would answer from.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Hepatitis A",
+     "url": "https://medlineplus.gov/hepatitisa.html",
+     "snippet": "What is hepatitis?  Hepatitis is inflammation of the liver. Inflammation is swelling that happens when tissues of the body are injured or infected. It can damage your liver. This swelling and damage can affect how well your liver functions.  What is hepatitis A?  Hepatitis A is…",
+     "score": 0.783
+    },
+    {
+     "n": 2,
+     "title": "Hepatitis B",
+     "url": "https://medlineplus.gov/hepatitisb.html",
+     "snippet": "What is hepatitis?  Hepatitis is inflammation of the liver. Inflammation is swelling that happens when tissues of the body are injured or infected. It can damage your liver. This swelling and damage can affect how well your liver functions.  What is hepatitis B?  Hepatitis B is…",
+     "score": 0.779
+    },
+    {
+     "n": 3,
+     "title": "Hepatitis A",
+     "url": "https://medlineplus.gov/hepatitisa.html",
+     "snippet": "What are the symptoms of hepatitis A?  Not everyone with hepatitis A has symptoms. Adults are more likely to have symptoms than children. If you do have symptoms, they usually start 2 to 7 weeks after infection. They can include:  - Dark yellow urine  - Diarrhea  - Fatigue  -…",
+     "score": 0.758
+    },
+    {
+     "n": 4,
+     "title": "Hepatitis B",
+     "url": "https://medlineplus.gov/hepatitisb.html",
+     "snippet": "Often, people with hepatitis B don't have symptoms. Adults and children over 5 are more likely to have symptoms than younger children.  Some people with acute hepatitis B have symptoms 2 to 5 months after infection. These symptoms can include:  - Dark yellow urine  - Diarrhea  -…",
+     "score": 0.741
+    }
+   ],
+   "model_version": "medlineplus-bge-small-v1 + openai/gpt-oss-20b"
+  }
+ ]
+}
