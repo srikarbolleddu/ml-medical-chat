@@ -39,7 +39,10 @@ daily_cap = DailyCap()
 
 
 def _snippet(text: str) -> str:
-    body = text.split("\n\n", 1)[-1].replace("\n", " ")
+    """The passage without its title line, as one readable line: list items joined with "; "."""
+    body = text.split("\n\n", 1)[-1]
+    lines = [line.strip().removeprefix("- ").rstrip(".:;") for line in body.splitlines()]
+    body = "; ".join(line for line in lines if line)
     return body if len(body) <= SNIPPET_CHARS else body[:SNIPPET_CHARS].rsplit(" ", 1)[0] + "…"
 
 

@@ -117,3 +117,13 @@ def test_cors_allows_portfolio_origin_only(client):
 
     assert allowed.headers["access-control-allow-origin"] == "https://srikarbolleddu.com"
     assert "access-control-allow-origin" not in other.headers
+
+
+def test_snippets_are_one_readable_line():
+    from app.assistant import _snippet
+
+    text = "A1C\n\nIf you have diabetes:\n- Type 2 diabetes is above 6.5%\n- Test twice a year."
+
+    assert (
+        _snippet(text) == "If you have diabetes; Type 2 diabetes is above 6.5%; Test twice a year"
+    )
