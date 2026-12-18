@@ -28,8 +28,8 @@ variable "memory_size" {
 
 variable "timeout" {
   type        = number
-  description = "Seconds. Retrieval is fast; the LLM call is capped at 15s by the app, so 20s bounds a stuck request."
-  default     = 20
+  description = "Seconds, for both the Lambda and the API Gateway integration (HTTP API max is 30). Warm requests take well under a second, but the first request after idle pays a container cold start of several seconds, so this must comfortably exceed it."
+  default     = 28
 }
 
 variable "throttle_rate_per_second" {
